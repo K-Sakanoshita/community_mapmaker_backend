@@ -17,7 +17,7 @@ ActivityApi::run(function () use ($container): array {
     $maxBytes = max(1024, (int)($container['activity_config']['max_payload_bytes'] ?? 262144) * 10);
     $input = Http::jsonInput($maxBytes);
     $appKey = ActivityApi::appKey($input);
-    $admin = AdminApi::requireAdmin($container);
+    $admin = AdminApi::requireAdmin($container, true);
 
     $parsed = $container['csv_activity_import']->parse($appKey, (string)($input['csv'] ?? ''));
     $dryRun = ($input['dry_run'] ?? true) !== false;

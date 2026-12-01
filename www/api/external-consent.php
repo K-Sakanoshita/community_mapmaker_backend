@@ -16,7 +16,7 @@ Http::run(function () use ($container, $method): array {
     $userId = (int)$user['id'];
     if ($method === 'GET') {
         $request = ConsoleSession::externalAuthorization();
-        if ($request === null) throw new ExternalAppException('authorization_expired', 409);
+        if ($request === null || isset($request['pending_profile'])) throw new ExternalAppException('authorization_expired', 409);
         return [200, $container['external_apps']->consentDetails($request, $userId)];
     }
     $input = Http::jsonInput(1024);
@@ -24,7 +24,7 @@ Http::run(function () use ($container, $method): array {
         throw new ExternalAppException('invalid_request', 400);
     }
     $request = ConsoleSession::externalAuthorization($input['nonce']);
-    if ($request === null) throw new ExternalAppException('authorization_expired', 409);
+    if ($request === null || isset($request['pending_profile'])) throw new ExternalAppException('authorization_expired', 409);
     $return = $container['database']->run(fn() => $container['external_apps']->consent($request, $userId, $input['approve']));
     return [200, ['redirect_uri' => $return]];
 });

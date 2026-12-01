@@ -32,11 +32,11 @@ const ids = [
   "deletedUsersSection", "deletedUsersBody", "deletedUsersStatus", "deletedUsersRetryButton", "deletedUsersPrevButton", "deletedUsersNextButton", "deletedUsersPageInfo",
   "deletedUserActionDialog", "deletedUserActionForm", "deletedUserActionTitle", "deletedUserActionTarget", "deletedUserActionDescription", "deletedUserActionConfirmation", "deletedUserActionSubmit",
   "projectAdminsDialog", "projectAdminsTitle", "projectAdminsName", "projectAdminsForm", "projectAdminsControls", "projectAdminUserid", "projectAdminsStatus", "projectAdminsList",
-  "activityLoadStatus", "activityRetryButton", "sessionLoading", "loginScreen", "loginForm", "loginStatus", "userid", "password", "connectButton", "adminHeader", "adminMain", "currentAdmin", "logoutButton", "navigationProjects", "navigationDetail", "navigationDetailItem", "navigationCurrent", "navigationCurrentItem", "projectDetailContent", "projectManagementActions",
+  "activityLoadStatus", "activityRetryButton", "sessionLoading", "loginScreen", "loginForm", "loginStatus", "userid", "password", "connectButton", "adminHeader", "adminMain", "currentAdmin", "logoutButton", "navigationProjects", "navigationDetail", "navigationDetailItem", "navigationCurrent", "navigationCurrentItem", "projectDetailContent", "projectDetailTitle", "projectManagementActions",
   "status", "statusToast", "newProjectButton", "trashStatus", "trashProjectsBody",
   "pageRenderingEnabled", "pageRenderingPath", "pageRenderingTitle", "pageRenderingDescription", "pageRenderingImage",
   "columnsProjectKey", "projectName", "projectFrontendUrl", "projectFrontendPublic", "projectRecruiting", "columnsTable", "addColumnButton", "saveColumnsButton",
-  "activitiesFrontendLink", "appSelect", "search", "addButton", "discardButton", "saveAllButton", "dirtyCount",
+  "activitiesFrontendLink", "activitiesTitle", "search", "addButton", "discardButton", "saveAllButton", "dirtyCount",
   "jsonExport", "csvExport", "importFile", "activityTable", "projectDialog", "projectForm",
   "newProjectName", "newAppKey", "newProjectFrontendUrl", "newProjectFrontendPublic", "csvDialog", "csvForm", "csvSummary", "csvMissing", "addMissingLabel", "addMissingColumns",
   "deleteUserSection", "deleteUserButton", "deleteUserConfirmation", "deletedUserNotice",
@@ -333,7 +333,10 @@ function showView(view, force = false) {
   if (view === "create") els.projectDialog.showModal();
   if (view === "detail") renderProjectDetail();
   if (view === "columns") openColumns();
-  if (view === "activities") loadActivities();
+  if (view === "activities") {
+    els.activitiesTitle.textContent = `${t("message.d54eb82b87f9")} - ${currentProject().project_name}`;
+    loadActivities();
+  }
   if (["users", "all-users"].includes(view)) {
     configureUsersView(); loadUsers(true);
   }
@@ -400,7 +403,9 @@ function setFrontendLink(link, value) {
 function renderProjectDetail() {
   const project = currentProject();
   if (!project) return;
+  els.projectDetailTitle.textContent = `${t("navigation.detail")} - ${project.project_name}`;
   const panel = document.createElement("article"); panel.className = "project-card card";
+  const heading = document.createElement("div"); heading.className = "project-detail-card-heading";
   const title = document.createElement("h3"); title.textContent = project.project_name;
   const key = document.createElement("p"); key.className = "key"; key.textContent = `KEY: ${project.app_key}`;
   const count = document.createElement("p"); count.className = "project-card-count";
@@ -408,13 +413,27 @@ function renderProjectDetail() {
   const total = document.createElement("strong"); total.textContent = Number(project.activity_count ?? 0).toLocaleString(document.documentElement.lang);
   count.append(label, total);
   const actions = document.createElement("div"); actions.className = "project-detail-menu";
-  if (canManageProject()) actions.append(actionButton(t("navigation.manage_project"), () => showView("columns")));
+  if (canManageProject()) {
+    actions.append(actionButton(t("navigation.manage_project"), () => showView("columns")));
+    const clearCache = actionButton(t("thumbnail_cache.clear"), async () => {
+      if (!confirm(t("thumbnail_cache.confirm"))) return;
+      clearCache.disabled = true;
+      try {
+        await request("project-thumbnail-cache.php", { method: "POST", body: JSON.stringify({ app: project.app_key }) });
+        alert(t("thumbnail_cache.success"));
+      } catch (error) {
+        alert(`${t("thumbnail_cache.error")} ${error.message}`);
+      } finally { clearCache.disabled = false; }
+    });
+    actions.append(clearCache);
+  }
   actions.append(actionButton(t("projects.manage_activities"), () => showView("activities"), "primary"));
   if (canManageProject() && project.id) actions.append(actionButton(t("navigation.users"), () => showView("users")));
   if (isAdmin()) {
     actions.append(actionButton(t("navigation.trash"), () => showView("trash")));
   }
-  panel.append(title, key, count, actions);
+  heading.append(title, key);
+  panel.append(heading, count, actions);
   const url = safeFrontendUrl(project.frontend_url);
   if (url) {
     const map = document.createElement("a"); map.href = url; map.target = "_blank"; map.rel = "noopener noreferrer";
@@ -607,11 +626,6 @@ function replaceProject(project) {
 }
 
 function populateProjectSelect() {
-  els.appSelect.replaceChildren(...[currentProject()].filter(Boolean).map(project => new Option(
-    `${project.project_name}${!isAdmin() && project.access_role ? ` (${projectRoleLabel(project.access_role)})` : ""}`,
-    project.app_key
-  )));
-  els.appSelect.value = state.currentApp; els.appSelect.disabled = true;
   const selectedFilter = els.userProjectFilter.value;
   els.userProjectFilter.replaceChildren(new Option(t("message.c15ccc4dc740"), ""), ...state.projects.filter(project => project.id !== null).map(project => new Option(project.project_name, project.id)));
   els.userProjectFilter.value = selectedFilter;
@@ -889,7 +903,7 @@ async function loadActivities(force = false) {
   if (!project) {
     state.activityTable?.destroy(); state.activityTable = null; state.rows = [];
     state.newActivityRows.clear(); state.deletedActivityRows.clear(); state.dirtyActivityFields.clear();
-    setFrontendLink(els.activitiesFrontendLink, null); els.appSelect.replaceChildren();
+    setFrontendLink(els.activitiesFrontendLink, null);
     els.jsonExport.removeAttribute("href"); els.csvExport.removeAttribute("href");
     els.activityLoadStatus.textContent = ""; els.activityRetryButton.hidden = true;
     updateDirtyControls(); setStatus(t("message.3728e237b3ef"), true);
@@ -902,7 +916,7 @@ async function loadActivities(force = false) {
   state.rows = []; state.newActivityRows.clear(); state.deletedActivityRows.clear(); state.dirtyActivityFields.clear();
   els.activityRetryButton.hidden = true;
   els.activityLoadStatus.textContent = t("activities.loading", { count: 0 });
-  setFrontendLink(els.activitiesFrontendLink, project.frontend_url); els.appSelect.value = app;
+  setFrontendLink(els.activitiesFrontendLink, project.frontend_url);
   updateExportLinks(); updateDirtyControls();
   let loaded = 0;
   try {
@@ -1932,7 +1946,6 @@ els.projectRecruiting.addEventListener("change", markSchemaDirty);
 els.addButton.addEventListener("click", addActivityRow);
 els.discardButton.addEventListener("click", () => loadActivities()); els.saveAllButton.addEventListener("click", saveAll);
 els.search.addEventListener("input", applyGlobalActivityFilter);
-els.appSelect.addEventListener("change", () => { if (!confirmDiscard()) { els.appSelect.value = state.currentApp; return; } state.currentApp = els.appSelect.value; state.rows = []; showView("activities", true); });
 els.importFile.addEventListener("change", () => els.importFile.files[0] && importFile(els.importFile.files[0]));
 els.csvForm.addEventListener("submit", event => { event.preventDefault(); if (event.submitter?.value === "import") applyCsv(); });
 els.deletedUsersSection.addEventListener("toggle", () => {

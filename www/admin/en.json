@@ -1,4 +1,8 @@
 {
+  "thumbnail_cache.clear": "Clear image cache",
+  "thumbnail_cache.confirm": "Clear all cached images for this project? Images will be retrieved again when displayed.",
+  "thumbnail_cache.success": "Image cache cleared.",
+  "thumbnail_cache.error": "Could not clear the image cache.",
   "errors.field_location": "\"{label}\"",
   "errors.http": "The request failed (HTTP {status}).",
   "errors.option_location": "Option {row} in \"{label}\"",

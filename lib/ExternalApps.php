@@ -127,7 +127,7 @@ final class ExternalApps
 
     private function requireProject(string $appKey, bool $lock = false): array
     {
-        $project = $this->row('SELECT id, project_name, enabled, is_deleted FROM projects WHERE app_key = ?' . ($lock ? ' FOR UPDATE' : ''), [$appKey]);
+        $project = $this->row('SELECT id, project_name, enabled, is_deleted, recruiting, frontend_public FROM projects WHERE app_key = ?' . ($lock ? ' FOR UPDATE' : ''), [$appKey]);
         if ($project === null || !$project['enabled'] || $project['is_deleted']) {
             throw new ExternalAppException('project_access_denied', 403);
         }
@@ -180,6 +180,14 @@ final class ExternalApps
         $project = $this->requireProject($app['app_key']);
         return $app + ['nonce' => $request['nonce'], 'userid' => $member['userid'], 'role' => $member['role'],
             'project_name' => $project['project_name']];
+    }
+
+    public function onboardingDetails(array $request, bool $lock = false): array
+    {
+        $app = $this->consentApp($request, $lock);
+        $project = $this->requireProject($app['app_key'], $lock);
+        return $app + ['project_name' => $project['project_name'], 'nonce' => $request['nonce'],
+            'accepting_members' => (bool)$project['frontend_public'] && (bool)$project['recruiting']];
     }
 
     public function consent(array $request, int $userId, bool $approved): string

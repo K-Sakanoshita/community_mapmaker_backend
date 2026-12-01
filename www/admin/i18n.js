@@ -4,7 +4,7 @@ let adminMessages = null;
 
 async function loadAdminMessages() {
   const locale = document.documentElement.lang === "en" ? "en" : "ja";
-  const response = await fetch(`./${locale}.json?v=20261029-page-rendering`, { cache: "no-cache" });
+  const response = await fetch(`./${locale}.json?v=20261115-thumbnail-cache`, { cache: "no-cache" });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   adminMessages = await response.json();
 }

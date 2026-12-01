@@ -1,4 +1,8 @@
 {
+  "thumbnail_cache.clear": "画像キャッシュを一括消去",
+  "thumbnail_cache.confirm": "このプロジェクトの画像キャッシュをすべて消去しますか？画像は次回表示時に再取得されます。",
+  "thumbnail_cache.success": "画像キャッシュを消去しました。",
+  "thumbnail_cache.error": "画像キャッシュを消去できませんでした。",
   "errors.field_location": "「{label}」",
   "errors.http": "操作に失敗しました（HTTP {status}）。",
   "errors.option_location": "「{label}」の選択肢{row}行目",

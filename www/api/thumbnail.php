@@ -57,7 +57,7 @@ ActivityApi::run(function () use ($container, $method): array {
                 header('Retry-After: 60');
                 Http::respond(429, ['status' => 'error', 'code' => 'rate_limit_exceeded']);
             }
-        });
+        }, $app);
     } catch (ThumbnailBusyException) {
         header('Retry-After: 2');
         return [503, ['status' => 'error', 'code' => 'thumbnail_busy']];

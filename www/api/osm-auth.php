@@ -99,6 +99,16 @@ try {
         }
     } else {
         $id = $identities->userId($subject);
+        if (isset($flow['external']) && $id === null) {
+            if ($user !== null && $identities->isLinked((int)$user['id'])) {
+                Http::respond(403, $result + ['code' => 'osm_account_unavailable']);
+            }
+            ConsoleSession::rememberExternalAuthorization($flow['external'] + [
+                'pending_profile' => $profile,
+                'pending_user_id' => $flow['user_id'],
+            ]);
+            Http::respond(200, $result + ['status' => 'onboarding']);
+        }
         if (isset($flow['external']) && $flow['user_id'] !== null && $id !== $flow['user_id']) {
             Http::respond(403, $result + ['code' => 'osm_account_unavailable']);
         }

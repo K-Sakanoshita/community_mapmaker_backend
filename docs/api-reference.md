@@ -246,7 +246,7 @@ Activity単体の復元・物理削除APIは提供しません。既存DBはmigr
 
 ## Activity import
 
-両APIとも`admin`専用です。最大5,000行。既定はdry-runで、`dry_run: false`のときだけDBへ反映します。`app`と投稿IDが一致する行は更新し、削除済みなら復元します。実行はトランザクションで処理します。
+両APIとも`admin`専用です。認証はBasic認証／管理画面セッションに加え、この2つのエンドポイントに限り `Authorization: Bearer <トークン>` でも受け付けます。トークンは `config.php` の `auth.admin_api_tokens` にSHA-256ハッシュと管理者アカウントの `user_id` を登録したものだけが有効で、書き込みはそのアカウントの投稿として記録されます（`config/config.example.php` 参照）。最大5,000行。既定はdry-runで、`dry_run: false`のときだけDBへ反映します。`app`と投稿IDが一致する行は更新し、削除済みなら復元します。実行はトランザクションで処理します。
 
 | メソッド・パス | 本文 | 200応答 |
 | --- | --- | --- |
@@ -277,6 +277,8 @@ CSVはUTF-8 BOM・引用セル内の改行に対応します。妥当な`YYYY/MM
 | `index` | 値がURL配列の場合の位置。0始まり、既定0、最大999 |
 
 登録前のURLには `POST api/thumbnail.php` を使用します。Basic認証または管理画面セッションと、指定Projectへの書き込み権限が必要です。匿名投稿を許可しているProjectでも認証を要求します。元データへの登録・変更は行いません。
+
+サムネイルキャッシュを削除するには、プロジェクトを管理できるユーザーが Basic 認証または管理画面セッションで `POST /api/project-thumbnail-cache.php` に `{"app":"APP"}` を送信します。成功時は `{"status":"ok","deleted":3}` のように、削除したキャッシュファイル数を返します。元の画像と投稿データは保持され、次にサムネイルを取得する際に再生成されます。
 
 ```json
 {"app":"APP","url":"https://example.org/photo.jpg"}

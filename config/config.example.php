@@ -19,6 +19,15 @@ return [
         'verification_url' => 'https://api.example.jp/verify-email.html',
         'password_reset_url' => 'https://api.example.jp/reset-password.html',
         'rate_limit_secret' => getenv('CMM_RATE_LIMIT_SECRET') ?: '',
+        // Optional: long-lived API tokens for trusted automation. A token may
+        // call ONLY the activity import endpoints (api/activity-import.php and
+        // api/activity-import-csv.php) and acts as the named admin account.
+        // Generate a token:  php -r 'echo bin2hex(random_bytes(32)), PHP_EOL;'
+        // Store only its hash: php -r 'echo hash("sha256", "TOKEN"), PHP_EOL;'
+        // Remove an entry to revoke that token.
+        'admin_api_tokens' => [
+            // ['token_hash' => '<sha256 hex>', 'user_id' => 1, 'label' => 'automation'],
+        ],
         'osm_oauth' => [
             'client_id' => getenv('CMM_OSM_CLIENT_ID') ?: '',
             'client_secret' => getenv('CMM_OSM_CLIENT_SECRET') ?: '',

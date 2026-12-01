@@ -51,6 +51,8 @@ community_mapmaker_backend/    # /home/ACCOUNT/ 配下の非公開リポジト�
 
 新規利用者はユーザー登録画面の「OpenStreetMap で登録」を使えます。ユーザー ID・メールアドレス・パスワードの入力は不要です。OSM の認証後に公開用ユーザー ID を自動発行してアカウントを作成し、マイページへ移動します。参加先を選んだ場合は、公開中かつ募集中のプロジェクトに投稿者として参加します。新規登録の可否は従来と同じ `auth.registration_enabled` で管理します。
 
+外部アプリから初めて OSM でログインした場合も、参加受付中なら、その場でアカウント作成とプロジェクト参加に同意できます。同じ OSM 認証でアプリへの許可に進み、アプリへ戻ります。[外部アプリ連携の仕様](docs/external-apps.md)
+
 既存利用者は ID・パスワードでログインし、マイページから OSM アカウントを連携できます。登録・連携後は管理画面の「OpenStreetMap でログイン」を使えます。照合には OSM の固有ユーザー ID を使います。OSM だけで登録したアカウントの削除は、アカウント削除画面の問い合わせ先で受け付けます。
 
 メールで新規登録した利用者は、確認済みのメールアドレスとパスワードでログインします。公開用ユーザー ID は自動発行し、メールアドレスは非公開で管理します。
@@ -142,6 +144,8 @@ Activityの応答には、最終編集者の公開用ユーザーIDを`updated_b
 ### 画像サムネイル
 
 `GET api/thumbnail.php?app=APP&id=ACTIVITY_ID&field=image`は、登録済み画像を長辺400px以内に縮小して返します。登録前の画像には、Projectへの書き込み権限を持つユーザーが認証付き`POST api/thumbnail.php`を利用できます。GD・cURLが必要です。
+
+プロジェクトを管理できるユーザーは `POST api/project-thumbnail-cache.php` でそのプロジェクトのサムネイルキャッシュを削除できます。管理者向けの Activity 一括インポートは、JSON・CSV の各 API に限り、非公開設定に登録した管理者用 Bearer トークンでも利用できます。[API リファレンス](docs/api-reference.md)
 
 画像URLは絶対URLに加えて相対パスにも対応します。Project設定のサイトURL（`frontend_url`）が`https://example.org/map/`の場合、`images/photo.jpg`は`https://example.org/map/images/photo.jpg`、`/images/photo.jpg`は`https://example.org/images/photo.jpg`として取得します。`./`・`../`も利用できます。ディレクトリを示すサイトURLには末尾の`/`を付けてください。サイトURLが未設定の場合、相対パスは422エラーになります。Activityに保存された画像パスは変更しません。
 

@@ -52,6 +52,10 @@ async function complete() {
     if (!mypage && result.app) target.searchParams.set('app', result.app);
     returnLink.href = result.registration && !response.ok ? registrationPage : target;
     returnLink.textContent = message(result.registration && !response.ok ? 'back_to_registration' : mypage ? 'mypage' : 'back');
+    if (response.ok && result.external && result.status === 'onboarding') {
+      location.replace('../external-authorize.php?resume=onboarding');
+      return;
+    }
     if (response.ok && result.status === 'ok') {
       location.replace(result.external ? '../external-authorize.php?resume=1' : target);
       return;

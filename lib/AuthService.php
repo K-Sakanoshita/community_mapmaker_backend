@@ -91,7 +91,7 @@ final class AuthService
         return ['app_key' => $appKey, 'privacy_acknowledged' => true];
     }
 
-    public function registerOsm(array $input, string $clientIdentifier, array $profile, OsmIdentityRepository $identities): array
+    public function registerOsm(array $input, string $clientIdentifier, array $profile, OsmIdentityRepository $identities, ?callable $beforeCreate = null): array
     {
         $input = $this->validateOsmRegistration($input);
         $appKey = $input['app_key'];
@@ -99,7 +99,8 @@ final class AuthService
 
         // The public attribution ID is independent of the private OSM subject.
         $userid = 'osm-' . bin2hex(random_bytes(10));
-        $created = $this->transactions->run(function () use ($userid, $appKey, $profile, $identities): array {
+        $created = $this->transactions->run(function () use ($userid, $appKey, $profile, $identities, $beforeCreate): array {
+            if ($beforeCreate !== null) $beforeCreate();
             $project = $this->registrationProject($appKey);
             $user = $this->users->create($userid, $userid, null, null, null, 'active');
             if (!$identities->link((int)$user['id'], $profile['subject'], $profile['display_name'])) {
@@ -401,6 +402,12 @@ final class AuthService
             'status' => 'active',
             'role' => (string)($user['role'] ?? 'user'),
         ];
+    }
+
+    public function authenticateForOsmLink(string $identity, string $password, string $clientIdentifier): ?array
+    {
+        $this->enforceDirectLimit('osm_link_client', 'client:' . $clientIdentifier, 10, 60);
+        return $this->authenticate($identity, $password);
     }
 
     public function validateUserid(mixed $value): array

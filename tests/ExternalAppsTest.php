@@ -67,6 +67,15 @@ try {
     ], $origin));
     $reject(fn() => $apps->requestAuthorization(array_replace($request, ['client_id' => 'unregistered'])), 'invalid_client');
     $reject(fn() => $apps->requestAuthorization(array_replace($request, ['redirect_uri' => $redirect . 'wrong'])), 'invalid_redirect_uri');
+    $onboarding = $apps->requestAuthorization($request);
+    $check(!$apps->onboardingDetails($onboarding)['accepting_members'], 'Closed projects must not offer registration.');
+    $pdo->exec("UPDATE projects SET recruiting=1 WHERE app_key='machi-scrapbook'");
+    $check(!$apps->onboardingDetails($onboarding)['accepting_members'], 'Private projects must not offer registration.');
+    $pdo->exec("UPDATE projects SET frontend_public=1 WHERE app_key='machi-scrapbook'");
+    $check($apps->onboardingDetails($onboarding)['accepting_members'], 'Public recruiting projects can offer registration.');
+    $denied = $db->run(fn() => $apps->consent($onboarding, 0, false));
+    parse_str((string)parse_url($denied, PHP_URL_QUERY), $parameters);
+    $check($parameters === ['state' => $request['state'], 'error' => 'access_denied'], 'Onboarding cancellation returns state without a code.');
     $reject(fn() => $db->run(fn() => $apps->consent($apps->requestAuthorization($request), 2, true)), 'project_access_denied');
     $code = $makeCode();
     $reject(fn() => $exchange($code, str_repeat('x', 64)), 'invalid_grant');
@@ -102,6 +111,7 @@ try {
     $newCode = $makeCode();
     $newToken = $exchange($newCode)['access_token'];
     $db->run(fn() => $apps->stop($client));
+    $reject(fn() => $apps->onboardingDetails($onboarding), 'authorization_expired');
     $check(!$apps->allowsOrigin($origin), 'A stopped client must lose its registered origin.');
     $reject(fn() => $db->run(fn() => $apps->access($newToken, $origin)), 'invalid_token');
     $app = array_column($apps->list(), null, 'client_id')[$client];

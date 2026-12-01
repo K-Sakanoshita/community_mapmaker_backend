@@ -41,6 +41,9 @@ textarea { resize: vertical; }
 .projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); align-items: stretch; gap: 22px; }
 .project-card { min-width: 0; display: flex; flex-direction: column; gap: 22px; padding: 24px; border-radius: 12px; box-shadow: 0 7px 20px var(--cmm-card-shadow); }
 .project-card-header { min-width: 0; }
+.project-detail-card-heading { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 16px; min-width: 0; }
+.project-card .project-detail-card-heading h3 { flex: 1 1 200px; min-width: 0; margin: 0; }
+.project-detail-card-heading .key { flex: 0 1 auto; margin: 0 0 0 auto; }
 .project-card h3 { margin: 0 0 12px; font-size: 1.25rem; font-weight: 750; line-height: 1.55; overflow-wrap: anywhere; }
 .project-card .key { display: inline-block; max-width: 100%; padding: 3px 8px; border-radius: 5px; color: var(--cmm-muted); background: var(--cmm-surface-subtle); font: .75rem/1.5 ui-monospace, monospace; overflow-wrap: anywhere; }
 .project-card-meta { margin: 9px 0 0; color: var(--cmm-muted); font-size: .8rem; }
@@ -114,17 +117,16 @@ textarea { resize: vertical; }
 .spreadsheet-wrap { height: calc(100vh - 260px); min-height: 360px; border: 1px solid var(--line); border-radius: 7px; background:var(--cmm-surface); overflow: hidden; }
 body.activity-spreadsheet-view { display: flex; flex-direction: column; height: 100dvh; overflow: auto; }
 body.activity-spreadsheet-view > header { flex: 0 0 auto; }
-body.activity-spreadsheet-view > main { display: flex; flex: 1 0 auto; flex-direction: column; min-height: 0; }
+body.activity-spreadsheet-view > main { display: flex; flex: 1 0 auto; flex-direction: column; min-height: 0; max-width: none; padding-inline: 0; }
+body.activity-spreadsheet-view #activitiesView > :not(.spreadsheet-wrap) { margin-inline: var(--cmm-page-gutter); }
 body.activity-spreadsheet-view #activitiesView { display: flex; flex: 1 1 auto; flex-direction: column; min-height: min-content; }
 body.activity-spreadsheet-view #activitiesView > .section-header,
 body.activity-spreadsheet-view #activitiesView > .toolbar { flex: 0 0 auto; }
-body.activity-spreadsheet-view .spreadsheet-wrap { flex: 1 1 0; min-width: 0; min-height: 180px; width: 100%; max-width: 100%; height: 0; }
+body.activity-spreadsheet-view .spreadsheet-wrap { flex: 1 1 0; min-width: 0; min-height: 180px; width: 100%; max-width: 100%; height: 0; border-radius: 0; }
 .filter-row th { top: 38px; padding: 4px; background: var(--cmm-surface-soft); }
 .filter-row input { width: 100%; min-width: 80px; min-height: 28px; font-size: .8rem; }
 .columns-table-wrap { width: 100%; max-width: 100%; min-width: 0; height: clamp(360px, 58dvh, 620px); border: 1px solid var(--line); border-radius: 7px; background:var(--cmm-surface); overflow: hidden; }
 .toolbar label:not(.btn) { display: grid; gap: 3px; font-size: .78rem; font-weight: 700; }
-.activity-project-block { flex-basis: 100%; }
-.activity-project-controls { display: flex; align-items: end; gap: 7px; }
 .activity-save-actions { display: flex; flex-wrap: nowrap; gap: 7px; }
 .activity-icon-button { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; padding: 7px; }
 .activity-icon-button svg { display: block; width: 22px; height: 22px; }
@@ -301,7 +303,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
   #projectsGrid .project-card { flex-direction: column; align-items: stretch; }
   .project-detail-menu { flex-direction: column; }
 }
-.admin-project-image { width: 280px; max-width: 100%; height: auto; max-height: 180px; object-fit: contain; align-self: flex-start; border-radius: 8px; }
+.admin-project-image { width: 280px; max-width: 100%; height: auto; max-height: 180px; object-fit: contain; align-self: center; border-radius: 8px; }
 .admin-project-contributors summary { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; cursor: pointer; }
 .admin-project-contributors ul { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 14px; overflow-wrap: anywhere; }
 .admin-contributor-icons { display: inline-flex; padding-left: 7px; }
@@ -345,7 +347,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 
 .activity-toolbar { display: grid; gap: 14px; }
 .activity-context-row, .activity-actions-row { display: flex; flex-wrap: wrap; align-items: end; gap: 14px; }
-.activity-context-row .activity-project-block { flex: 0 1 auto; min-width: 220px; }
 .activity-context-row .search { flex: 1 1 260px; min-width: 180px; }
 .activity-edit-actions, .activity-data-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .activity-data-actions { margin-left: auto; }
@@ -355,7 +356,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .activity-edit-actions #dirtyCount:not(:empty) { position: static; margin-left: 3px; }
 @media (max-width: 700px) {
   .activity-context-row { align-items: stretch; }
-  .activity-context-row .activity-project-block, .activity-context-row .search { flex-basis: 100%; }
+  .activity-context-row .search { flex-basis: 100%; }
   .activity-data-actions { width: 100%; margin-left: 0; }
   .activity-data-actions .activity-file-menu { margin-left: 0; }
   .activity-danger-actions { margin-left: auto; }

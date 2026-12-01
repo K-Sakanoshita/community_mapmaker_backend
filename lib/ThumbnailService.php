@@ -27,7 +27,7 @@ final class ThumbnailService
     }
 
     /** Cache is private; serve only after checking that the Activity still exists. */
-    public function get(string $url, ?callable $beforeDownload = null): array
+    public function get(string $url, ?callable $beforeDownload = null, ?string $project = null): array
     {
         if (!extension_loaded('gd')) throw new RuntimeException('GD is required for thumbnails.');
         // Use the same URL for validation, cache lookup and HTTP transfer.
@@ -35,10 +35,15 @@ final class ThumbnailService
         if (!is_dir($this->cacheDir) && !@mkdir($this->cacheDir, 0700, true) && !is_dir($this->cacheDir)) {
             throw new RuntimeException('Thumbnail cache is not writable.');
         }
-        $key = hash('sha256', '400:80:' . (function_exists('imagewebp') ? 'webp:' : 'fallback:') . $url);
+        $prefix = $project === null ? '' : hash('sha256', $project) . '-';
+        $key = $prefix . hash('sha256', '400:80:' . (function_exists('imagewebp') ? 'webp:' : 'fallback:') . $url);
         $file = $this->cacheDir . '/' . $key . '.img';
         if (($cached = $this->cached($file)) !== null) return $cached;
-        $slot = $this->withCacheLock(fn() => $this->acquireGenerationSlot($key));
+        $generation = null;
+        $slot = $this->withCacheLock(function () use ($key, $prefix, &$generation) {
+            $generation = $this->generation($prefix);
+            return $this->acquireGenerationSlot($key);
+        });
         try {
             if (($cached = $this->cached($file)) !== null) return $cached;
             $failed = $this->cacheDir . '/' . $key . '.fail';
@@ -50,7 +55,8 @@ final class ThumbnailService
                 $source = $this->download === null ? ThumbnailSource::fetch($url) : ($this->download)($url);
                 $result = $this->render($source);
             } catch (ThumbnailSourceException $error) {
-                $this->withCacheLock(function () use ($failed): void {
+                $this->withCacheLock(function () use ($failed, $prefix, $generation): void {
+                    if ($this->generation($prefix) !== $generation) return;
                     $this->prune();
                     @touch($failed);
                 });
@@ -60,7 +66,8 @@ final class ThumbnailService
             if ($temp === false) throw new RuntimeException('Cannot create thumbnail cache file.');
             try {
                 if (file_put_contents($temp, $result['body']) !== strlen($result['body'])) throw new RuntimeException('Cannot save thumbnail cache.');
-                $this->withCacheLock(function () use ($temp, $file, $failed): void {
+                $this->withCacheLock(function () use ($temp, $file, $failed, $prefix, $generation): void {
+                    if ($this->generation($prefix) !== $generation) return;
                     $this->prune();
                     if (!rename($temp, $file)) throw new RuntimeException('Cannot save thumbnail cache.');
                     if (is_file($failed)) unlink($failed);
@@ -68,6 +75,33 @@ final class ThumbnailService
             } finally { if (is_file($temp)) unlink($temp); }
             return $result + ['cached' => false];
         } finally { fclose($slot); }
+    }
+
+    private function generation(string $prefix): string
+    {
+        $file = $this->cacheDir . '/' . $prefix . 'generation';
+        clearstatcache(true, $file);
+        return is_file($file) ? (string)file_get_contents($file) : '';
+    }
+
+    /** Clear only this project's cache, invalidating any generation in progress. */
+    public function clearProject(string $project): int
+    {
+        if (!is_dir($this->cacheDir) && !@mkdir($this->cacheDir, 0700, true) && !is_dir($this->cacheDir)) {
+            throw new RuntimeException('Thumbnail cache is not writable.');
+        }
+        $prefix = hash('sha256', $project) . '-';
+        return $this->withCacheLock(function () use ($prefix): int {
+            if (file_put_contents($this->cacheDir . '/' . $prefix . 'generation', bin2hex(random_bytes(16))) === false) {
+                throw new RuntimeException('Cannot invalidate thumbnail cache.');
+            }
+            $count = 0;
+            foreach (array_merge(glob($this->cacheDir . '/' . $prefix . '*.img') ?: [], glob($this->cacheDir . '/' . $prefix . '*.fail') ?: []) as $file) {
+                if (!unlink($file)) throw new RuntimeException('Cannot remove thumbnail cache file.');
+                $count++;
+            }
+            return $count;
+        });
     }
 
     /** Only slot registration and cache publication hold this short metadata lock. */
