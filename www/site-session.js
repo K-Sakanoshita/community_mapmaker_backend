@@ -11,14 +11,18 @@
   allUsers.id = 'headerAllUsersLink'; allUsers.hidden = true;
   allUsers.textContent = document.documentElement.lang === 'en' ? 'All Users' : '全ユーザー管理';
   allUsers.href = new URL(document.documentElement.lang === 'en' ? 'en/admin/?view=all-users' : 'admin/?view=all-users', document.currentScript.src).href;
-  const myPage = document.createElement('a');
-  myPage.id = 'headerMyPageLink'; myPage.hidden = true;
-  myPage.textContent = document.documentElement.lang === 'en' ? 'My Page' : 'マイページ';
+  const existingMyPage = session.querySelector('#headerMyPageLink');
+  const myPage = existingMyPage || document.createElement('a');
+  if (!existingMyPage) {
+    myPage.id = 'headerMyPageLink'; myPage.hidden = true;
+    myPage.textContent = document.documentElement.lang === 'en' ? 'My Page' : 'マイページ';
+    session.before(myPage);
+  }
   myPage.href = new URL('mypage.html', document.currentScript.src).href;
   if (location.pathname === new URL(myPage.href).pathname) myPage.setAttribute('aria-current', 'page');
-  session.before(myPage, allUsers);
+  session.before(allUsers);
   const username = header.querySelector('#currentAdmin');
-  username.href = myPage.href;
+  if (!existingMyPage) username.href = myPage.href;
   const logout = header.querySelector('#logoutButton');
   const api = new URL('api/console-session.php', document.currentScript.src);
   const headers = { Accept: 'application/json', 'X-Console-Session': '1' };
@@ -35,6 +39,7 @@
     });
     registration.hidden = signedIn;
     session.hidden = !signedIn;
+    if (!signedIn && existingMyPage) session.removeAttribute('open');
     username.textContent = signedIn ? user.userid : '';
     username.title = signedIn ? user.userid : '';
     header.dataset.signedIn = String(signedIn);

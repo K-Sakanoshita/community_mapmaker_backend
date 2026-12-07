@@ -82,7 +82,7 @@
         hooks.forEach(hook => hook(target));
         location.assign(target.href);
       });
-      label.append(caption, select); nav.append(label);
+      label.append(caption, select); nav.insertBefore(label, nav.querySelector('.admin-account-menu'));
     }
     new MutationObserver(records => {
       records.forEach(record => {
