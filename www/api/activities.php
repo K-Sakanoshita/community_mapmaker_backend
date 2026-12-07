@@ -19,7 +19,8 @@ $method = Http::requireMethods(['GET', 'POST', 'PUT', 'DELETE']);
 if ($method === 'GET') {
     ActivityApi::run(function () use ($container): array {
         $appKey = ActivityApi::appKey();
-        if (($_SERVER['HTTP_X_CONSOLE_SESSION'] ?? '') === '1') {
+        $console = ($_SERVER['HTTP_X_CONSOLE_SESSION'] ?? '') === '1';
+        if ($console) {
             $user = ActivityApi::requireAuthentication($container);
             $container['project_access']->assertCanUseSpreadsheet($user, $appKey);
         }
@@ -27,7 +28,7 @@ if ($method === 'GET') {
             foreach (['mode', 'score_min', 'attributes', 'match_mode', 'recent_only', 'photo_only', 'detail_only', 'research_mode', 'page', 'per_page'] as $parameter) {
                 if (array_key_exists($parameter, $_GET)) throw new ActivityValidationException([$parameter => 'Unsupported Activity parameter.']);
             }
-            return [200, $container['activity']->listBatch($appKey, $_GET)];
+            return [200, $container['activity']->listBatch($appKey, $_GET, $console)];
         }
         $activityKey = ActivityApi::optionalActivityKey();
         if ($activityKey !== null) {

@@ -1,4 +1,8 @@
 {
+  "activities.form_key": "フォームキー",
+  "activities.author_osm_id": "投稿者の OSM ユーザー ID",
+  "activities.editor_osm_id": "最終更新者の OSM ユーザー ID",
+  "activities.editor_osm_name": "最終更新者の OSM 表示名",
   "thumbnail_cache.clear": "画像キャッシュを一括消去",
   "thumbnail_cache.confirm": "このプロジェクトの画像キャッシュをすべて消去しますか？画像は次回表示時に再取得されます。",
   "thumbnail_cache.success": "画像キャッシュを消去しました。",

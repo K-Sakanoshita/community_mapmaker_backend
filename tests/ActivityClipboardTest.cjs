@@ -26,5 +26,8 @@ assert.deepEqual(run('parseActivityClipboard.call({table},clipboard)'),[{descrip
 assert.equal(vm.runInContext('formatActivityClipboard("html", "<table>unchanged</table>")',context),'<table>unchanged</table>');
 context.clipboard='"unclosed\ntext';assert.equal(vm.runInContext('parseActivityClipboard.call({table},clipboard)',context),false);
 context.clipboard='"closed"invalid';assert.equal(vm.runInContext('parseActivityClipboard.call({table},clipboard)',context),false);
+columns.splice(2, 0, {field:'_created_by_osm_id', definition:{editor:false}});
+context.clipboard='description\t123\tnote';
+assert.deepEqual(run('parseActivityClipboard.call({table},clipboard)'),[{description:'description',note:'note'}]);
 context.table.modules.selectRange.activeRange=null;assert.equal(vm.runInContext('parseActivityClipboard.call({table},"plain")',context),false);
 console.log('Activity clipboard: multiline/tab/quote single-cell round trips, multi-cell ranges, CRLF, terminal newline, range tiling and invalid-input guards passed.');

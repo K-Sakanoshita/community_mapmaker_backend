@@ -30,8 +30,12 @@ final class ActivityRepository implements ActivityRepositoryInterface
 
     public function list(string $appKey, ?string $osmid = null, array $options = []): array
     {
-        $sql = 'SELECT ' . self::ACTIVITY_COLUMNS . ' '
-            . 'FROM activities WHERE is_deleted = 0 AND app_key = :app_key';
+        $columns = self::ACTIVITY_COLUMNS;
+        if ($options['include_osm_identities'] ?? false) {
+            $columns .= ', (SELECT osm_subject FROM osm_identities WHERE user_id = activities.created_by_user_id) AS created_by_osm_id'
+                . ', (SELECT osm_subject FROM osm_identities WHERE user_id = activities.updated_by_user_id) AS updated_by_osm_id';
+        }
+        $sql = 'SELECT ' . $columns . ' FROM activities WHERE is_deleted = 0 AND app_key = :app_key';
         $params = [':app_key' => $appKey];
         if ($osmid !== null) {
             $sql .= ' AND osmid = :osmid';

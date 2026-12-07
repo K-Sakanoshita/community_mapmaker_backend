@@ -31,7 +31,7 @@ final class ActivityService
         return $this->listOutput($this->repository->list($appKey, $osmid, $options), $options);
     }
 
-    public function listBatch(string $appKey, array $input): array
+    public function listBatch(string $appKey, array $input, bool $includeOsmIdentities = false): array
     {
         $this->schema->appConfig($appKey);
         foreach (['id', 'osmid', 'osmids', 'bbox', 'updated_since', 'summary'] as $parameter) {
@@ -45,6 +45,7 @@ final class ActivityService
         $options = $this->listOptions($input);
         $limit = $options['limit'] ?? 100;
         $options['batch'] = true;
+        $options['include_osm_identities'] = $includeOsmIdentities;
         $options['limit'] = $limit + 1;
         if (array_key_exists('cursor', $input)) {
             $cursor = $input['cursor'];
@@ -57,8 +58,17 @@ final class ActivityService
         $rows = $this->repository->list($appKey, null, $options);
         $hasMore = count($rows) > $limit;
         $rows = array_slice($rows, 0, $limit);
+        $items = array_map(function (array $row) use ($includeOsmIdentities): array {
+            $item = $this->flatten($row);
+            if ($includeOsmIdentities) {
+                // Schema field names start with a letter or digit.
+                $item['_created_by_osm_id'] = $row['created_by_osm_id'] ?? null;
+                $item['_updated_by_osm_id'] = $row['updated_by_osm_id'] ?? null;
+            }
+            return $item;
+        }, $rows);
         return [
-            'items' => $this->listOutput($rows, []),
+            'items' => $items,
             'next_cursor' => $hasMore ? (string)$rows[count($rows) - 1]['id'] : null,
         ];
     }

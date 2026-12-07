@@ -970,7 +970,14 @@ function activityColumns() {
     { field: "updated_at", label: t("message.504d4c11e0f5"), type: "text", admin: { width: 160, editable: false } }
   ];
   const dynamic = orderedFields().filter(([, def]) => def.admin?.visible !== false).map(([field, def]) => ({ field, ...def }));
-  return [...system, ...dynamic];
+  const metadata = [
+    { field: "form_key", label: t("activities.form_key"), type: "text", admin: { editable: false } },
+    { field: "_created_by_osm_id", label: t("activities.author_osm_id"), type: "text", admin: { width: 210, editable: false } },
+    { field: "_updated_by_osm_id", label: t("activities.editor_osm_id"), type: "text", admin: { width: 210, editable: false } },
+    { field: "updated_by_osm_display_name", label: t("activities.editor_osm_name"), type: "text", admin: { width: 210, editable: false } }
+  ];
+  const metadataFields = new Set(metadata.map(column => column.field));
+  return [...system, ...dynamic.filter(column => !metadataFields.has(column.field)), ...metadata];
 }
 
 function formatActivityClipboard(type, output) {
@@ -1025,7 +1032,10 @@ function parseActivityClipboard(text) {
   // Preserve Tabulator's range width and repeating-cell paste behavior.
   const width = bounds.start === bounds.end ? data[0].length : columns.indexOf(bounds.end.column) - start + 1;
   const selected = columns.slice(start, start + width);
-  return data.map(values => Object.fromEntries(selected.map((column, index) => [column.field, values[index % values.length]])));
+  return data.map(values => Object.fromEntries(selected
+    .map((column, index) => [column, values[index % values.length]])
+    .filter(([column]) => column.field && column.definition?.editor !== false)
+    .map(([column, value]) => [column.field, value])));
 }
 
 function renderActivityTable() {
@@ -1041,7 +1051,6 @@ function renderActivityTable() {
     validationMode: "highlight",
     selectableRange: 1,
     selectableRangeColumns: true,
-    selectableRangeClearCells: true,
     selectableRangeInitializeDefault: false,
     editTriggerEvent: "dblclick",
     headerSortClickElement: "icon",
@@ -1072,6 +1081,21 @@ function renderActivityTable() {
     updateDirtyControls();
   });
   const table = state.activityTable;
+  els.activityTable.onkeydown = event => {
+    if (!["Backspace", "Delete"].includes(event.key) || event.target.closest("input, textarea, [contenteditable]")) return;
+    const range = table.modules.selectRange.activeRange;
+    if (!range) return;
+    event.preventDefault();
+    table.blockRedraw();
+    try {
+      range.getCells(false, true).forEach(cell => {
+        const { editable } = cell.getColumn().getDefinition();
+        if (editable?.(cell)) cell.setValue(undefined);
+      });
+    } finally {
+      table.restoreRedraw();
+    }
+  };
   return new Promise(resolve => table.on("tableBuilt", () => {
     if (state.activityTable === table) applyGlobalActivityFilter();
     resolve();
@@ -1093,6 +1117,9 @@ function tabulatorColumn(column) {
     mutatorEdit: value => normalizeActivityValue(column, value),
     mutatorClipboard: value => normalizeActivityValue(column, value)
   };
+  if (column.admin?.editable === false && !column.options?.length && column.type === "text") {
+    return { ...definition, editor: false };
+  }
   const options = (column.options || []).map(option => typeof option === "object" ? option : { value: option, label: option });
   if (column.type === "textarea") Object.assign(definition, { editor: "textarea", formatter: "textarea", variableHeight: true });
   else if (column.type === "number") Object.assign(definition, { editor: "number", sorter: "number" });
@@ -1230,9 +1257,12 @@ function toggleDelete(row, rowComponent = null, rowKey = row.cmmRowKey, newRow =
 }
 
 function rowPayload(row) {
-  // form_key is internal metadata, retained even though it is not a table column.
   const payload = { app: state.currentApp, form_key: row.form_key ?? "" };
-  activityColumns().forEach(column => { if (!['created_at', 'updated_at', 'latitude', 'longitude'].includes(column.field)) payload[column.field] = normalizeActivityValue(column, row[column.field]); });
+  const systemFields = ['created_at', 'updated_at', 'latitude', 'longitude', 'form_key',
+    '_created_by_osm_id', '_updated_by_osm_id', 'updated_by_osm_display_name'];
+  activityColumns().forEach(column => {
+    if (!systemFields.includes(column.field)) payload[column.field] = normalizeActivityValue(column, row[column.field]);
+  });
   return payload;
 }
 
