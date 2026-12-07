@@ -972,8 +972,6 @@ function activityColumns() {
   const dynamic = orderedFields().filter(([, def]) => def.admin?.visible !== false).map(([field, def]) => ({ field, ...def }));
   const metadata = [
     { field: "form_key", label: t("activities.form_key"), type: "text", admin: { editable: false } },
-    { field: "_created_by_osm_id", label: t("activities.author_osm_id"), type: "text", admin: { width: 210, editable: false } },
-    { field: "_updated_by_osm_id", label: t("activities.editor_osm_id"), type: "text", admin: { width: 210, editable: false } },
     { field: "updated_by_osm_display_name", label: t("activities.editor_osm_name"), type: "text", admin: { width: 210, editable: false } }
   ];
   const metadataFields = new Set(metadata.map(column => column.field));
@@ -1108,6 +1106,7 @@ function tabulatorColumn(column) {
     field: column.field,
     width: Number(column.admin?.width) || 150,
     minWidth: 80,
+    cssClass: column.admin?.editable === false ? "activity-read-only" : "",
     editable: cell => canWriteActivities() && !state.deletedActivityRows.has(String(cell.getRow().getIndex()))
       && column.admin?.editable !== false
       && (column.field !== "id" || isNewActivityKey(cell.getRow().getIndex())),
@@ -1121,7 +1120,9 @@ function tabulatorColumn(column) {
     return { ...definition, editor: false };
   }
   const options = (column.options || []).map(option => typeof option === "object" ? option : { value: option, label: option });
-  if (column.type === "textarea") Object.assign(definition, { editor: "textarea", formatter: "textarea", variableHeight: true });
+  if (column.type === "textarea") Object.assign(definition, {
+    editor: "textarea", editorParams: { verticalNavigation: "editor" }, formatter: "plaintext"
+  });
   else if (column.type === "number") Object.assign(definition, { editor: "number", sorter: "number" });
   else if (column.type === "date") Object.assign(definition, { editor: "date", sorter: "date" });
   else if (column.type === "select") Object.assign(definition, {
@@ -1189,6 +1190,7 @@ function formatActivityRow(rowComponent) {
   const dirtyFields = state.dirtyActivityFields.get(key);
   element.classList.toggle("activity-dirty", state.newActivityRows.has(key) || Boolean(dirtyFields?.size));
   element.classList.toggle("activity-deleted", state.deletedActivityRows.has(key));
+  rowComponent.getCell("id").getElement().classList.toggle("activity-read-only", !isNewActivityKey(key));
   rowComponent.getCells().forEach(cell => cell.getElement().classList.toggle("dirty-cell", Boolean(dirtyFields?.has(cell.getField()))));
 }
 
@@ -1259,7 +1261,7 @@ function toggleDelete(row, rowComponent = null, rowKey = row.cmmRowKey, newRow =
 function rowPayload(row) {
   const payload = { app: state.currentApp, form_key: row.form_key ?? "" };
   const systemFields = ['created_at', 'updated_at', 'latitude', 'longitude', 'form_key',
-    '_created_by_osm_id', '_updated_by_osm_id', 'updated_by_osm_display_name'];
+    'updated_by_osm_display_name'];
   activityColumns().forEach(column => {
     if (!systemFields.includes(column.field)) payload[column.field] = normalizeActivityValue(column, row[column.field]);
   });

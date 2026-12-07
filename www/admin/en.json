@@ -1,8 +1,6 @@
 {
   "activities.form_key": "Form key",
-  "activities.author_osm_id": "Author OSM user ID",
-  "activities.editor_osm_id": "Last editor OSM user ID",
-  "activities.editor_osm_name": "Last editor OSM display name",
+  "activities.editor_osm_name": "Last editor",
   "thumbnail_cache.clear": "Clear image cache",
   "thumbnail_cache.confirm": "Clear all cached images for this project? Images will be retrieved again when displayed.",
   "thumbnail_cache.success": "Image cache cleared.",
