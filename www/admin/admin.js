@@ -1921,16 +1921,6 @@ function escapeHtml(value) { const span = document.createElement("span"); span.t
 function escapeAttribute(value) { return escapeHtml(value).replace(/"/g, "&quot;"); }
 
 els.loginForm.addEventListener("submit", event => { event.preventDefault(); connect(); });
-const accountMenu = document.getElementById("headerSession");
-window.addEventListener("click", event => {
-  if (accountMenu.open && !accountMenu.contains(event.target)) accountMenu.open = false;
-});
-accountMenu.addEventListener("keydown", event => {
-  if (event.key !== "Escape" || !accountMenu.open) return;
-  accountMenu.open = false;
-  accountMenu.querySelector("summary").focus();
-  event.preventDefault();
-});
 document.getElementById("headerMyPageLink").addEventListener("click", event => {
   if (!state.sessionUser) return;
   event.preventDefault();

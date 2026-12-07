@@ -1,40 +1,6 @@
 :root { color-scheme: light; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--cmm-text); background: var(--cmm-background); --accent: var(--cmm-accent); --line: var(--cmm-border-soft); --danger: var(--cmm-danger); --warning: var(--cmm-dirty-background); }
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100vh; }
-.site-header[data-session-managed="admin"] {
-  max-width: none;
-  min-height: 64px;
-  gap: 10px 20px;
-  padding-block: 8px;
-  padding-inline: calc(max(0px, (100% - var(--cmm-page-max-width)) / 2) + var(--cmm-page-gutter));
-  background: #f6e9de;
-  border-bottom: 1px solid var(--cmm-border-soft);
-}
-.site-header[data-session-managed="admin"] .brand { gap: 9px; }
-.site-header[data-session-managed="admin"] .brand-symbol { width: 36px; height: 36px; }
-.site-header[data-session-managed="admin"] .header-links { gap: 8px clamp(12px, 2vw, 24px); }
-.site-header[data-session-managed="admin"] :is(.login-link, .session-logout) { padding: 8px 14px; }
-.admin-account-menu { position: relative; margin-inline-start: auto; }
-.admin-account-toggle {
-  display: flex; align-items: center; gap: 8px;
-  min-height: 38px; padding: 5px 10px;
-  border: 1px solid var(--cmm-border); border-radius: 7px;
-  background: var(--cmm-surface); cursor: pointer; list-style: none;
-}
-.admin-account-toggle::-webkit-details-marker { display: none; }
-.admin-account-toggle:hover, .admin-account-menu[open] .admin-account-toggle { background: var(--cmm-surface-subtle); }
-.admin-account-avatar { width: 24px; height: 24px; flex: none; padding: 3px; border-radius: 50%; background: var(--cmm-success-background); color: var(--cmm-success-text); }
-.admin-account-chevron { width: 14px; height: 14px; flex: none; color: var(--cmm-muted); }
-.admin-account-options {
-  position: absolute; z-index: 30; inset-block-start: calc(100% + 5px); inset-inline-end: 0;
-  min-width: 9rem; padding: 4px; border: 1px solid var(--cmm-border-soft); border-radius: 7px;
-  background: var(--cmm-surface); box-shadow: 0 8px 22px var(--cmm-menu-shadow);
-}
-.admin-account-options :is(a, button) {
-  display: block; width: 100%; padding: 8px 10px; text-align: start;
-  border: 0; border-radius: 4px; background: transparent; color: inherit; font: inherit;
-}
-.admin-account-options :is(a, button):hover { background: var(--cmm-surface-soft); }
 .site-footer.admin-site-footer { padding-block: 6px; }
 .admin-site-footer .site-footer-info {
   max-width: 100%;

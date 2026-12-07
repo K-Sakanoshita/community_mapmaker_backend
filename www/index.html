@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <script src="site-messages.js?v=20261110-private-preview"></script>
-  <script src="site-language.js?v=20261024-language"></script>
+  <script src="site-language.js?v=20261207-shared-header"></script>
   <link rel="icon" href="favicon.ico?v=20261024" sizes="16x16 32x32 48x48">
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261024">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -18,11 +18,11 @@
   <title data-site-i18n="コミュニティマップメーカー | プロジェクト一覧">コミュニティマップメーカー | プロジェクト一覧</title>
   <link rel="stylesheet" href="theme.css?v=20261024">
   <link rel="stylesheet" href="portal.css?v=20261110-private-preview">
-  <link rel="stylesheet" href="site-header.css?v=20261024-language">
+  <link rel="stylesheet" href="site-header.css?v=20261207-shared-header">
   <script src="project-leave.js?v=20261024" defer></script>
   <script src="portal.js?v=20261110-private-preview" defer></script>
   <link rel="stylesheet" href="site-footer.css?v=20261024">
-  <script src="site-session.js?v=20261024-username-link" defer></script>
+  <script src="site-session.js?v=20261207-shared-header" defer></script>
 </head>
 <body class="site-page">
   <a class="skip-link" href="#projects"><span data-site-i18n="プロジェクト一覧へ移動">プロジェクト一覧へ移動</span></a>
@@ -32,10 +32,7 @@
       <a id="headerProjectListLink" class="project-list-link" href="./#projects" data-project-list-link><span data-site-i18n="プロジェクト一覧">プロジェクト一覧</span></a>
       <a id="headerRegistrationLink" href="register.html"><span data-site-i18n="ユーザー登録">ユーザー登録</span></a>
       <a id="headerLoginLink" class="login-link" href="admin/"><span data-site-i18n="ログイン">ログイン</span> <span aria-hidden="true">↗</span></a>
-      <div id="headerSession" class="session-actions" hidden>
-        <a id="currentAdmin" class="session-user" href="mypage.html"></a>
-        <button id="logoutButton" class="session-logout" type="button"><span data-site-i18n="ログアウト">ログアウト</span></button>
-      </div>
+      <div id="headerSession" hidden></div>
     </nav>
   </header>
 

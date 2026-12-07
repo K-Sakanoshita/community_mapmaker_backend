@@ -1,30 +1,47 @@
 /* Shared portal/account header. Keep navigation usable without JavaScript. */
 :root{--cmm-page-max-width:1440px;--cmm-page-gutter:clamp(22px,5vw,80px)}
-.site-header{box-sizing:border-box;width:100%;height:auto;min-height:88px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px;max-width:var(--cmm-page-max-width);margin:auto;padding:16px var(--cmm-page-gutter);font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;color:var(--cmm-text)}
-.site-header a{box-sizing:border-box;color:inherit;text-decoration:none}
-.site-header .brand{display:flex;align-items:center;gap:12px;min-width:0;font-size:15px;font-weight:800;line-height:1.4}
-.site-header .brand-symbol{display:block;flex:none;width:42px;height:42px;object-fit:contain}
-.site-header .header-links{display:flex;align-items:center;gap:clamp(16px,3vw,40px);font-size:13px;font-weight:700;min-width:0;flex-shrink:1;flex-wrap:wrap}
-.site-header .header-links a:not(.login-link):hover{text-decoration:underline;text-underline-offset:4px}
-.site-header .login-link{padding:11px 18px;border:1px solid var(--cmm-border);border-radius:100px;background:var(--cmm-surface)}
-.site-header .login-link:hover{background:var(--cmm-surface-soft)}
-.site-header .login-link span{margin-left:8px}
-.site-header a:focus-visible{outline:3px solid var(--cmm-accent-hover);outline-offset:3px}
-.site-header [hidden]{display:none!important}
-.site-header .session-actions{display:flex;align-items:center;gap:12px;min-width:0}
-.site-header .session-user{display:block;max-width:160px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:700}
-.site-header .session-logout{flex:none;width:auto;margin:0;padding:11px 18px;border:1px solid var(--cmm-border);border-radius:100px;background:var(--cmm-surface);color:var(--cmm-text);font:inherit;line-height:1.4;cursor:pointer}
-.site-header .session-logout:hover{background:var(--cmm-surface-soft)}
-.site-header .session-logout:focus-visible{outline:3px solid var(--cmm-accent-hover);outline-offset:3px}
-.site-header .session-logout:disabled{opacity:.55;cursor:wait}
-@media(max-width:700px){
-  .site-header{height:auto;min-height:74px;gap:15px;flex-wrap:wrap;padding-top:15px;padding-bottom:15px}
-  .site-header .brand{font-size:14px}
-  .site-header .header-links{width:100%;justify-content:space-between;gap:10px;font-size:12px}
-  .site-header .login-link{padding:8px 12px}
-  .site-header[data-signed-in="true"] .session-actions{flex-basis:100%;justify-content:space-between;padding-top:12px;border-top:1px solid var(--cmm-border-soft)}
-  .site-header .session-user{max-width:65%;font-size:12px}
-  .site-header .session-logout{padding:8px 12px}
+.site-header {
+  box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  width: 100%; min-height: 64px; margin: auto; gap: 10px 20px;
+  padding: 8px calc(max(0px, (100% - var(--cmm-page-max-width)) / 2) + var(--cmm-page-gutter));
+  font-family: system-ui, -apple-system, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  color: var(--cmm-text); background: #f6e9de; border-bottom: 1px solid var(--cmm-border-soft);
+}
+.site-header a { box-sizing: border-box; color: inherit; text-decoration: none; }
+.site-header .brand { display: flex; align-items: center; gap: 9px; min-width: 0; font-size: 15px; font-weight: 800; line-height: 1.4; }
+.site-header .brand-symbol { display: block; flex: none; width: 36px; height: 36px; object-fit: contain; }
+.site-header .header-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px clamp(12px, 2vw, 24px); min-width: 0; font-size: 13px; font-weight: 700; }
+.site-header .header-links a:not(.login-link):hover { text-decoration: underline; text-underline-offset: 4px; }
+.site-header .login-link { padding: 8px 14px; border: 1px solid var(--cmm-border); border-radius: 100px; background: var(--cmm-surface); }
+.site-header .login-link:hover { background: var(--cmm-surface-soft); }
+.site-header .login-link span { margin-left: 8px; }
+.site-header :is(a, button, summary):focus-visible { outline: 3px solid var(--cmm-accent-hover); outline-offset: 3px; }
+.site-header [hidden] { display: none !important; }
+.site-header .session-user { display: block; max-width: min(160px, 40vw); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-account-menu { position: relative; margin-inline-start: auto; }
+.admin-account-toggle {
+  box-sizing: border-box; display: flex; align-items: center; gap: 8px;
+  min-height: 38px; padding: 5px 10px;
+  border: 1px solid var(--cmm-border); border-radius: 7px;
+  background: var(--cmm-surface); cursor: pointer; list-style: none;
+}
+.admin-account-toggle::-webkit-details-marker { display: none; }
+.admin-account-toggle:hover, .admin-account-menu[open] .admin-account-toggle { background: var(--cmm-surface-subtle); }
+.admin-account-avatar { box-sizing: border-box; width: 24px; height: 24px; flex: none; padding: 3px; border-radius: 50%; background: var(--cmm-success-background); color: var(--cmm-success-text); }
+.admin-account-chevron { width: 14px; height: 14px; flex: none; color: var(--cmm-muted); }
+.admin-account-options {
+  position: absolute; z-index: 30; inset-block-start: calc(100% + 5px); inset-inline-end: 0;
+  min-width: 9rem; padding: 4px; border: 1px solid var(--cmm-border-soft); border-radius: 7px;
+  background: var(--cmm-surface); box-shadow: 0 8px 22px var(--cmm-menu-shadow);
+}
+.admin-account-options :is(a, button) {
+  box-sizing: border-box; display: block; width: 100%; padding: 8px 10px; text-align: start;
+  border: 0; border-radius: 4px; background: transparent; color: inherit; font: inherit;
+}
+.admin-account-options :is(a, button):hover { background: var(--cmm-surface-soft); }
+@media (max-width: 700px) {
+  .site-header .brand { font-size: 14px; }
+  .site-header .header-links { width: 100%; justify-content: space-between; font-size: 12px; }
 }
 
 /* One breadcrumb style for public project details and console tools. */
