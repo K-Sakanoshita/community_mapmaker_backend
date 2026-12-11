@@ -197,6 +197,13 @@ final class ActivityService
         return $this->flatten($row);
     }
 
+    /** Validate and normalize a complete Activity payload without writing it. */
+    public function previewWrite(string $appKey, array $input): array
+    {
+        [$formKey, $osmid, $data, $coordinates] = $this->parts($appKey, $input, false);
+        return ['osmid' => $osmid, 'form_key' => $formKey] + ($coordinates ?? []) + $data;
+    }
+
     public function create(array $input, bool $migration = false, ?int $actorUserId = null): array
     {
         $appKey = $this->appFrom($input);

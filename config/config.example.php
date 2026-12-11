@@ -8,6 +8,13 @@ return [
         'user' => getenv('CMM_DB_USER') ?: '',
         'password' => getenv('CMM_DB_PASSWORD') ?: '',
     ],
+    'mcp' => [
+        'review_url' => 'https://api.example.jp/community-mapmaker-backend/api/mcp-review.php',
+        'tokens' => [
+            // SHA-256 of a random 64-hex bearer token => project-scoped grant.
+            // See docs/mcp.md for provisioning and client registration.
+        ],
+    ],
     'auth' => [
         'registration_enabled' => true,
         'email_verification' => true,

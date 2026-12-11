@@ -494,6 +494,8 @@ migrate_stack() {
     fi
     compose exec --no-TTY database \
         mariadb --user=cmm --password=cmm_local_test --database=community_mapmaker < "$project_root/migrations/018_external_apps.sql"
+    compose exec --no-TTY database \
+        mariadb --user=cmm --password=cmm_local_test --database=community_mapmaker < "$project_root/migrations/019_mcp_changes.sql"
 }
 
 seed_stack() {

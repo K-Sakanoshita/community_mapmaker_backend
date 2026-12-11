@@ -95,6 +95,7 @@ try {
     return [
         'auth' => $authService,
         'user_repo' => $userRepo,
+        'mcp_config' => (array)($config['mcp'] ?? []),
         'auth_config' => $authConfig,
         'admin_users' => $adminUsers,
         'project_access' => $projectAccess,

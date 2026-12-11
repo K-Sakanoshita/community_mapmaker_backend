@@ -1,3 +1,3 @@
-<FilesMatch "^(activities(-batch)?|activity-import(-csv)?|external-me)[.]php$">
+<FilesMatch "^(activities(-batch)?|activity-import(-csv)?|external-me|mcp)[.]php$">
     CGIPassAuth On
 </FilesMatch>
